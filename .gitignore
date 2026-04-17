@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Env / secrets
+.env
+.env.local
+
+# Claude Code local state
+.claude/
+
+# Eval artifacts (generated per run)
+evals/results/
+
+# OS noise
+.DS_Store
+Thumbs.db
