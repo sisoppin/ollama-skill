@@ -22,25 +22,22 @@ RUBRIC_MAP = {
     "schema": check_schema,
 }
 
-def _apply_check(check: dict, output: str) -> tuple[bool, str]:
+def _apply_check(check: dict, output: str, *, schemas: dict) -> tuple[bool, str]:
     t = check.pop("type")
+    if "schema_from" in check:
+        check["schema"] = schemas[check.pop("schema_from")]
     fn = RUBRIC_MAP[t]
     return fn(output, **check)
 
-def run_case(case: dict, *, skills_dir: Path, model: str, host: str) -> dict:
+def run_case(case: dict, *, skills_dir: Path, model: str, host: str, schemas: dict) -> dict:
     out = answer(case["query"], skills_dir=skills_dir, model=model, host=host, verbose=False)
     results = []
     for check in case.get("checks", []):
-        ok, detail = _apply_check(dict(check), out)
+        ok, detail = _apply_check(dict(check), out, schemas=schemas)
         results.append({"type": check["type"], "passed": ok, "detail": detail})
     passed = all(r["passed"] for r in results)
-    return {
-        "id": case["id"],
-        "query": case["query"],
-        "output": out,
-        "checks": results,
-        "passed": passed,
-    }
+    return {"id": case["id"], "query": case["query"], "output": out,
+            "checks": results, "passed": passed}
 
 def main() -> int:
     p = argparse.ArgumentParser()
@@ -54,6 +51,10 @@ def main() -> int:
     p.add_argument("--diff", choices=["last"], default=None)
     args = p.parse_args()
 
+    from skill_router.loader import load_skills as _ls
+    loaded = _ls(args.skills_dir)
+    schemas = {s["name"]: s["output_schema"] for s in loaded if s.get("output_schema")}
+
     args.results_dir.mkdir(parents=True, exist_ok=True)
     case_files = sorted(args.cases_dir.glob("*.yaml"))
     if args.skill:
@@ -64,7 +65,7 @@ def main() -> int:
         skill_name = cf.stem
         cases = yaml.safe_load(cf.read_text()) or []
         for case in cases:
-            result = run_case(case, skills_dir=args.skills_dir, model=args.model, host=args.host)
+            result = run_case(case, skills_dir=args.skills_dir, model=args.model, host=args.host, schemas=schemas)
             mark = "✓" if result["passed"] else "✗"
             print(f"{mark} {skill_name}/{result['id']}")
             if args.verbose and not result["passed"]:

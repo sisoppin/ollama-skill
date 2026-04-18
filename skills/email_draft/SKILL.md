@@ -1,6 +1,13 @@
 ---
 name: email_draft
 description: "Use when the user asks to write, draft, compose, or reply to an email or formal message. Triggers: 'write an email', 'draft a message', 'reply to this', 'compose an email', 'send a note', 'follow up email', 'cold outreach', 'decline politely'. Covers business emails, follow-ups, declines, requests, apologies."
+examples:
+  - input: "decline a meeting on Tuesday (PTO)"
+    output: "Subject: Can't make Tuesday — on PTO\n\nHi [Manager],\n\nI'll be out on PTO Tuesday and won't make the meeting. Happy to review notes after, or move to Wednesday.\n\nThanks,\n[Your name]"
+  - input: "apologise for missing Friday's deadline"
+    output: "Subject: Missed Friday deadline\n\nHi [Manager],\n\nI missed Friday's deadline on the report. I'll have a complete draft by EOD Monday. Below is what went wrong so it doesn't repeat.\n\nThanks,\n[Your name]"
+  - input: "cold outreach to a CTO about our observability product"
+    output: "Subject: 30 seconds on cutting MTTR\n\nHi [Name],\n\nSaw you're hiring SREs — usually means alert noise or incident triage pain. Our tool halves MTTR for teams your size by collapsing correlated alerts into single incidents.\n\nWorth 15 minutes next week?\n\nThanks,\n[Your name]"
 ---
 
 # Email drafting

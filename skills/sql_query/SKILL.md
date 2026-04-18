@@ -1,6 +1,15 @@
 ---
 name: sql_query
 description: "Use when the user asks to write, fix, optimize, or explain a SQL query. Triggers: 'write a query', 'SQL', 'SELECT', 'JOIN', 'database query', 'how do I query', 'find rows where', 'count records', 'aggregate', 'group by'."
+examples:
+  - input: "top 10 customers by revenue"
+    output: "```sql\nSELECT c.id, c.name, SUM(o.total) AS revenue\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nORDER BY revenue DESC\nLIMIT 10;\n```\n\nAssumes `orders.total` is the per-order amount."
+  - input: "join orders to customers, return name and total"
+    output: "```sql\nSELECT c.name, o.total\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.id\nLIMIT 100;\n```\n\nNo WHERE filter — add one if the orders table is large."
+  - input: "count orders per day for last 30 days"
+    output: "```sql\nSELECT DATE(o.created_at) AS day, COUNT(*) AS n_orders\nFROM orders AS o\nWHERE o.created_at >= CURRENT_DATE - INTERVAL '30 days'\nGROUP BY DATE(o.created_at)\nORDER BY day DESC;\n```\n\nAssumes `orders.created_at` is a timestamp."
+  - input: "fix: SELECT * FROM users u JOIN orders WHERE amount > 100"
+    output: "```sql\nSELECT u.id, u.name, o.amount\nFROM users AS u\nJOIN orders AS o ON o.user_id = u.id\nWHERE o.amount > 100\nLIMIT 100;\n```\n\nFixes: missing JOIN condition, `SELECT *`, missing LIMIT."
 ---
 
 # SQL query writing

@@ -1,6 +1,31 @@
 ---
 name: code_review
 description: "Use when the user asks to review, audit, critique, improve, refactor, or give feedback on code. Triggers: 'review this code', 'what's wrong with', 'is this correct', 'improve this function', 'refactor', 'code feedback', 'look at my code', 'check this', 'find bugs', 'optimize this'."
+output_schema:
+  type: object
+  required: [summary, must_fix, should_fix, nit, whats_good]
+  properties:
+    summary: {type: string}
+    must_fix:
+      type: array
+      items: {type: object, required: [location, issue],
+              properties: {location: {type: string}, issue: {type: string}}}
+    should_fix:
+      type: array
+      items: {type: object, required: [location, issue],
+              properties: {location: {type: string}, issue: {type: string}}}
+    nit:
+      type: array
+      items: {type: object, required: [location, issue],
+              properties: {location: {type: string}, issue: {type: string}}}
+    whats_good:
+      type: array
+      items: {type: string}
+examples:
+  - input: "review: def add(a,b): return a-b"
+    output: '{"summary":"needs work — wrong operator","must_fix":[{"location":"add:1","issue":"returns a-b but the function is named add"}],"should_fix":[],"nit":[],"whats_good":[]}'
+  - input: "review: def add(a: int, b: int) -> int: return a + b"
+    output: '{"summary":"ship it","must_fix":[],"should_fix":[],"nit":[],"whats_good":["type hints","clear intent"]}'
 ---
 
 # Code review

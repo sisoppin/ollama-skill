@@ -2,30 +2,31 @@
   query: "review this code: def add(a,b): return a-b"
   expected_skill: code_review
   checks:
-    - {type: contains, field: _raw_text, substring: "Must fix"}
-    - {type: contains, field: _raw_text, substring: "a-b"}
+    - {type: schema, schema_from: code_review}
+    - {type: contains, path: "must_fix[*].issue", substring: "operator"}
 
 - id: empty_function
   query: "review this code: def foo(): pass"
   expected_skill: code_review
   checks:
-    - {type: contains, field: _raw_text, substring: "Summary"}
+    - {type: schema, schema_from: code_review}
 
 - id: sql_injection
   query: "review this: query = 'SELECT * FROM u WHERE name=' + user_input"
   expected_skill: code_review
   checks:
-    - {type: contains, field: _raw_text, substring: "injection"}
-    - {type: contains, field: _raw_text, substring: "Must fix"}
+    - {type: schema, schema_from: code_review}
+    - {type: contains, path: "must_fix[*].issue", substring: "injection"}
 
 - id: deep_nesting
   query: "review this: def f(x):\n  if x:\n    if x>0:\n      if x<100:\n        return x"
   expected_skill: code_review
   checks:
-    - {type: contains, field: _raw_text, substring: "Summary"}
+    - {type: schema, schema_from: code_review}
 
 - id: clean_function
   query: "review this: def add(a: int, b: int) -> int: return a + b"
   expected_skill: code_review
   checks:
-    - {type: contains, field: _raw_text, substring: "Summary"}
+    - {type: schema, schema_from: code_review}
+    - {type: len_lte, path: must_fix, value: 0}
