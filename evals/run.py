@@ -51,6 +51,7 @@ def main() -> int:
     p.add_argument("--cases-dir", default="./evals/cases", type=Path)
     p.add_argument("--results-dir", default="./evals/results", type=Path)
     p.add_argument("--verbose", action="store_true")
+    p.add_argument("--diff", choices=["last"], default=None)
     args = p.parse_args()
 
     args.results_dir.mkdir(parents=True, exist_ok=True)
@@ -77,6 +78,17 @@ def main() -> int:
 
     failed = sum(1 for s in summary if not s["passed"])
     print(f"\n{len(summary) - failed}/{len(summary)} passed")
+
+    if args.diff == "last":
+        previous = sorted(args.results_dir.glob("*.json"))[:-1]  # exclude the one we just wrote
+        if previous:
+            old = json.loads(previous[-1].read_text())
+            old_map = {(s["skill"], s["id"]): s["passed"] for s in old}
+            for s in summary:
+                key = (s["skill"], s["id"])
+                if key in old_map and old_map[key] and not s["passed"]:
+                    print(f"REGRESSION: {key[0]}/{key[1]} was green, now red")
+
     return 1 if failed else 0
 
 if __name__ == "__main__":
