@@ -1,0 +1,20 @@
+- {id: small_mul,    query: "what is 37 * 49",              expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "1813"}]}
+- {id: percent_of,   query: "15% of 240",                   expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "36"}]}
+- {id: long_add,     query: "1234 + 5678 + 91011",          expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "97923"}]}
+- {id: div,          query: "what is 998001 divided by 999",expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "999"}]}
+- {id: parens,       query: "(17 + 23) * (41 - 19)",        expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "880"}]}
+- {id: decimals,     query: "0.2 + 0.3 (be exact)",         expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "0.5"}]}
+- {id: compound,     query: "what is 1200 * 1.05 * 1.05",   expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "1323"}]}
+- {id: sub,          query: "1000000 - 123456",             expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "876544"}]}
+- {id: mul3,         query: "multiply 13 * 17 * 19",        expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "4199"}]}
+- {id: big_mul,      query: "what is 127 times 389",        expected_skill: math_solve,
+   checks: [{type: contains, field: _raw_text, substring: "49403"}]}
