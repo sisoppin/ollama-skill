@@ -23,3 +23,15 @@ def test_render_tool_docs_includes_calculator():
     docs = render_tool_docs(["calculator"])
     assert "calculator" in docs
     assert "expression" in docs
+
+def test_calculator_rejects_exponent():
+    with pytest.raises(ValueError):
+        calculator(expression="2**10")
+    with pytest.raises(ValueError):
+        calculator(expression="9 ** 9 ** 9")
+
+def test_calculator_rejects_overlong_expression():
+    # 300 chars of valid arithmetic is absurd for real math; cap as a DoS defense.
+    long_expr = "1+" * 200 + "1"
+    with pytest.raises(ValueError):
+        calculator(expression=long_expr)

@@ -5,6 +5,7 @@ import re
 from skill_router.tools import tool
 
 _SAFE = re.compile(r"^[\d\s\+\-\*\/\(\)\.]+$")
+_MAX_EXPR_LEN = 200
 
 @tool(
     name="calculator",
@@ -19,6 +20,10 @@ _SAFE = re.compile(r"^[\d\s\+\-\*\/\(\)\.]+$")
     },
 )
 def calculator(*, expression: str) -> float | int:
+    if len(expression) > _MAX_EXPR_LEN:
+        raise ValueError(f"expression too long ({len(expression)} > {_MAX_EXPR_LEN})")
+    if "**" in expression:
+        raise ValueError("exponent operator ** not allowed")
     if not _SAFE.match(expression):
         raise ValueError(f"unsafe characters in expression: {expression!r}")
     # Safe: regex gate above guarantees only arithmetic tokens reach eval().
