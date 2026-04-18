@@ -21,7 +21,16 @@ Follow the skill's rules and output format strictly."""
 def build_system_prompt(skill: dict | None) -> str:
     if skill is None:
         return BASE_SYSTEM
-    return SKILL_SYSTEM_TEMPLATE.format(name=skill["name"], body=skill["body"])
+    body = SKILL_SYSTEM_TEMPLATE.format(name=skill["name"], body=skill["body"])
+    examples = skill.get("examples") or []
+    if examples:
+        lines = ["", "## Examples"]
+        for ex in examples:
+            lines.append(f"Input: {ex['input']}")
+            lines.append(f"Output: {ex['output']}")
+            lines.append("")
+        body = body + "\n" + "\n".join(lines)
+    return body
 
 from skill_router.ollama_client import chat, embed
 
@@ -46,9 +55,7 @@ def answer(query: str, skills_dir: Path, model: str, host: str,
     q_vec = embed(query, host=host)
     chosen = pick_skill(q_vec, skills, threshold=threshold)
     if verbose:
-        if chosen:
-            print(f"[→ using skill: {chosen['name']}]", file=sys.stderr)
-        else:
-            print("[→ no skill matched, using base prompt]", file=sys.stderr)
+        print(f"[→ using skill: {chosen['name'] if chosen else 'none'}]", file=sys.stderr)
     system = build_system_prompt(chosen)
-    return chat(model=model, system=system, user=query, host=host)
+    fmt = chosen.get("output_schema") if chosen else None
+    return chat(model=model, system=system, user=query, host=host, format=fmt)
