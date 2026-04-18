@@ -54,3 +54,19 @@ def test_answer_passes_format_when_schema_present(fixtures_skills_dir):
         from skill_router.answer import answer
         answer("anything", fixtures_skills_dir, "m", "http://x", verbose=False, threshold=0.1)
     assert m.call_args.kwargs["format"] == schema
+
+def test_answer_uses_react_loop_when_skill_has_tools(fixtures_skills_dir):
+    fake_skill = {
+        "name": "math_solve", "description": "d", "body": "R", "path": "p",
+        "tokens": set(), "output_schema": None, "tools": ["calculator"],
+        "examples": [], "embedding": [1.0, 0, 0, 0],
+    }
+    from unittest.mock import patch
+    with patch("skill_router.answer.load_skills", return_value=[fake_skill]), \
+         patch("skill_router.answer.embed", return_value=[1.0, 0, 0, 0]), \
+         patch("skill_router.answer.react_run", return_value="REACT_ANSWER") as m:
+        from skill_router.answer import answer
+        out = answer("2+2", fixtures_skills_dir, "m", "http://x",
+                     verbose=False, threshold=0.1)
+    assert out == "REACT_ANSWER"
+    m.assert_called_once()

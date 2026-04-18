@@ -33,6 +33,7 @@ def build_system_prompt(skill: dict | None) -> str:
     return body
 
 from skill_router.ollama_client import chat, embed
+from skill_router.react_loop import run as react_run
 
 _SKILL_EMBED_CACHE: dict[str, list[float]] = {}  # keyed by skill path
 
@@ -56,6 +57,10 @@ def answer(query: str, skills_dir: Path, model: str, host: str,
     chosen = pick_skill(q_vec, skills, threshold=threshold)
     if verbose:
         print(f"[→ using skill: {chosen['name'] if chosen else 'none'}]", file=sys.stderr)
+
+    if chosen and chosen.get("tools"):
+        return react_run(skill=chosen, user_query=query, model=model, host=host)
+
     system = build_system_prompt(chosen)
     fmt = chosen.get("output_schema") if chosen else None
     return chat(model=model, system=system, user=query, host=host, format=fmt)
