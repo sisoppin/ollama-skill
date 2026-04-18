@@ -5,7 +5,6 @@ from pathlib import Path
 
 from skill_router.loader import load_skills
 from skill_router.router import pick_skill
-from skill_router.ollama_client import chat
 
 BASE_SYSTEM = "You are a helpful assistant. Answer the user's question directly and clearly."
 
@@ -24,12 +23,28 @@ def build_system_prompt(skill: dict | None) -> str:
         return BASE_SYSTEM
     return SKILL_SYSTEM_TEMPLATE.format(name=skill["name"], body=skill["body"])
 
-def answer(query: str, skills_dir: Path, model: str, host: str, verbose: bool) -> str:
+from skill_router.ollama_client import chat, embed
+
+_SKILL_EMBED_CACHE: dict[str, list[float]] = {}  # keyed by skill path
+
+def _ensure_embeddings(skills: list[dict], host: str) -> None:
+    for s in skills:
+        if s["path"] in _SKILL_EMBED_CACHE:
+            s["embedding"] = _SKILL_EMBED_CACHE[s["path"]]
+            continue
+        v = embed(s["description"], host=host)
+        s["embedding"] = v
+        _SKILL_EMBED_CACHE[s["path"]] = v
+
+def answer(query: str, skills_dir: Path, model: str, host: str,
+           verbose: bool, threshold: float = 0.55) -> str:
     skills = load_skills(skills_dir)
     if verbose:
         names = ", ".join(s["name"] for s in skills) or "(none)"
         print(f"[loaded {len(skills)} skills: {names}]", file=sys.stderr)
-    chosen = pick_skill(query, skills)
+    _ensure_embeddings(skills, host)
+    q_vec = embed(query, host=host)
+    chosen = pick_skill(q_vec, skills, threshold=threshold)
     if verbose:
         if chosen:
             print(f"[→ using skill: {chosen['name']}]", file=sys.stderr)
