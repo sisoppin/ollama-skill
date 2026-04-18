@@ -1,0 +1,26 @@
+"""The only module that speaks HTTP to Ollama."""
+from __future__ import annotations
+import json
+from urllib.request import Request, urlopen
+from urllib.error import URLError
+
+def chat(model: str, system: str, user: str, host: str, timeout: int = 120) -> str:
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user",   "content": user},
+        ],
+        "stream": False,
+    }
+    req = Request(
+        f"{host.rstrip('/')}/api/chat",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urlopen(req, timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8"))
+    except URLError as e:
+        return f"[Ollama connection failed: {e}. Is it running on {host}?]"
+    return data.get("message", {}).get("content", "[empty response]")
