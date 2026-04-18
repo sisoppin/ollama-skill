@@ -15,28 +15,23 @@ and what rules to follow. This router does that selection for them.
 ## Setup
 
 ```bash
-pip install pyyaml
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e '.[dev]'
 ollama serve                          # in another terminal
-ollama pull llama3.1                  # or qwen2.5:7b, mistral, etc.
+ollama pull llama3.1
 ```
 
 ## Run it
 
 ```bash
 # one-shot
-python skill_router.py "write an email declining a wedding invite"
+skill-router "write an email declining a wedding invite"
 
 # interactive REPL
-python skill_router.py --interactive --verbose
+skill-router --interactive --verbose
 
 # pick a different model
-python skill_router.py --model qwen2.5:7b "review this code: def add(a,b): return a-b"
-```
-
-With `--verbose` you'll see which skill fired, e.g.:
-```
-[loaded 3 skills: email_draft, code_review, sql_query]
-[→ using skill: email_draft]
+skill-router --model qwen2.5:7b "review this code: def add(a,b): return a-b"
 ```
 
 ## How it works
@@ -106,50 +101,6 @@ skills/
 ```
 
 No restart, no registration — the router re-scans on every query.
-
-## Upgrade path: smarter retrieval with embeddings
-
-The keyword matcher is deliberately simple. When you have 20+ skills, it
-starts picking wrong ones. Upgrade by using Ollama's embedding endpoint:
-
-```bash
-ollama pull nomic-embed-text
-```
-
-Then replace `pick_skill()` with:
-
-```python
-def embed(text, host="http://localhost:11434"):
-    req = Request(f"{host}/api/embeddings",
-        data=json.dumps({"model": "nomic-embed-text", "prompt": text}).encode(),
-        headers={"Content-Type": "application/json"})
-    with urlopen(req) as r:
-        return json.loads(r.read())["embedding"]
-
-def cosine(a, b):
-    dot = sum(x*y for x, y in zip(a, b))
-    na = sum(x*x for x in a) ** 0.5
-    nb = sum(x*x for x in b) ** 0.5
-    return dot / (na * nb) if na and nb else 0
-
-def pick_skill(query, skills, threshold=0.55):
-    # Cache skill embeddings once at startup for speed
-    q_vec = embed(query)
-    scored = [(cosine(q_vec, s["embedding"]), s) for s in skills]
-    scored.sort(key=lambda x: x[0], reverse=True)
-    best_score, best = scored[0]
-    return best if best_score >= threshold else None
-```
-
-You'll need to embed each skill's description once at load time and cache it.
-This catches semantic matches like "clean up my inbox message" → `email_draft`
-that pure keyword overlap misses.
-
-## Beyond one skill per query
-
-Real Claude skills sometimes chain — a docx skill might call an image skill.
-For local models, keep it to **one skill per turn** until you have a bigger
-model. Chaining needs reliable tool-calling, and most 7B models are flaky at it.
 
 ## Limitations you should know
 
