@@ -1,0 +1,34 @@
+- id: top_customers
+  query: "write a SQL query to find my top 10 customers by total revenue"
+  expected_skill: sql_query
+  checks:
+    - {type: contains, field: _raw_text, substring: "```sql"}
+    - {type: contains, field: _raw_text, substring: "LIMIT"}
+
+- id: group_by_date
+  query: "SQL to count orders grouped by day for the last 30 days"
+  expected_skill: sql_query
+  checks:
+    - {type: contains, field: _raw_text, substring: "GROUP BY"}
+    - {type: contains, field: _raw_text, substring: "```sql"}
+
+- id: join_two_tables
+  query: "SQL join orders to customers and return name plus order total"
+  expected_skill: sql_query
+  checks:
+    - {type: contains, field: _raw_text, substring: "JOIN"}
+    - {type: contains, field: _raw_text, substring: "```sql"}
+
+- id: fix_query
+  query: "fix this query: SELECT * FROM users u JOIN orders WHERE amount > 100"
+  expected_skill: sql_query
+  checks:
+    - {type: contains, field: _raw_text, substring: "ON"}
+    - {type: not_contains, field: _raw_text, substring: "SELECT *"}
+
+- id: aggregate
+  query: "SQL query to get average order value per country"
+  expected_skill: sql_query
+  checks:
+    - {type: contains, field: _raw_text, substring: "AVG"}
+    - {type: contains, field: _raw_text, substring: "GROUP BY"}

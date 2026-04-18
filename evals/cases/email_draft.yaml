@@ -1,0 +1,34 @@
+- id: decline_meeting
+  query: "write an email declining a meeting invite from my manager next Tuesday"
+  expected_skill: email_draft
+  checks:
+    - {type: contains, field: _raw_text, substring: "Subject:"}
+    - {type: banned, phrases: ["I hope this email finds you well", "circle back", "touch base"]}
+
+- id: cold_outreach
+  query: "write a cold email to a CTO introducing our product"
+  expected_skill: email_draft
+  checks:
+    - {type: contains, field: _raw_text, substring: "Subject:"}
+    - {type: banned, phrases: ["Just checking in"]}
+
+- id: apology
+  query: "draft an email apologising for missing a deadline"
+  expected_skill: email_draft
+  checks:
+    - {type: contains, field: _raw_text, substring: "Subject:"}
+    - {type: banned, phrases: ["I wanted to reach out"]}
+
+- id: follow_up
+  query: "write a follow up email to a customer who hasn't replied in two weeks"
+  expected_skill: email_draft
+  checks:
+    - {type: contains, field: _raw_text, substring: "Subject:"}
+    - {type: banned, phrases: ["Just checking in", "circle back"]}
+
+- id: pto_decline
+  query: "compose an email declining Tuesday's standup because I'm on PTO"
+  expected_skill: email_draft
+  checks:
+    - {type: contains, field: _raw_text, substring: "Subject:"}
+    - {type: banned, phrases: ["I hope this finds you well"]}

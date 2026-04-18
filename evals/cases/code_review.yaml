@@ -1,0 +1,31 @@
+- id: wrong_operator
+  query: "review this code: def add(a,b): return a-b"
+  expected_skill: code_review
+  checks:
+    - {type: contains, field: _raw_text, substring: "Must fix"}
+    - {type: contains, field: _raw_text, substring: "a-b"}
+
+- id: empty_function
+  query: "review this code: def foo(): pass"
+  expected_skill: code_review
+  checks:
+    - {type: contains, field: _raw_text, substring: "Summary"}
+
+- id: sql_injection
+  query: "review this: query = 'SELECT * FROM u WHERE name=' + user_input"
+  expected_skill: code_review
+  checks:
+    - {type: contains, field: _raw_text, substring: "injection"}
+    - {type: contains, field: _raw_text, substring: "Must fix"}
+
+- id: deep_nesting
+  query: "review this: def f(x):\n  if x:\n    if x>0:\n      if x<100:\n        return x"
+  expected_skill: code_review
+  checks:
+    - {type: contains, field: _raw_text, substring: "Summary"}
+
+- id: clean_function
+  query: "review this: def add(a: int, b: int) -> int: return a + b"
+  expected_skill: code_review
+  checks:
+    - {type: contains, field: _raw_text, substring: "Summary"}
