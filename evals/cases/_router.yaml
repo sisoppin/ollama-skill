@@ -1,0 +1,27 @@
+# email_draft expected
+- {query: "compose a polite reply to my landlord", expected_skill: email_draft}
+- {query: "send a note declining the interview", expected_skill: email_draft}
+- {query: "ping the team that the release is delayed", expected_skill: email_draft}
+- {query: "message to reschedule Monday's meeting", expected_skill: email_draft}
+- {query: "apologise for the late submission", expected_skill: email_draft}
+
+# sql_query expected
+- {query: "retrieve users who signed up last month", expected_skill: sql_query}
+- {query: "count orders per customer", expected_skill: sql_query}
+- {query: "join the orders table with the customers table", expected_skill: sql_query}
+- {query: "find rows where the status is active", expected_skill: sql_query}
+- {query: "top 5 products by revenue", expected_skill: sql_query}
+
+# code_review expected
+- {query: "audit this function for bugs", expected_skill: code_review}
+- {query: "check my python code", expected_skill: code_review}
+- {query: "look for security issues in this snippet", expected_skill: code_review}
+- {query: "is this loop correct", expected_skill: code_review}
+- {query: "improve this function", expected_skill: code_review}
+
+# no skill expected (below threshold)
+- {query: "what's the capital of France", expected_skill: null}
+- {query: "tell me a joke", expected_skill: null}
+- {query: "who invented the telephone", expected_skill: null}
+- {query: "weather forecast", expected_skill: null}
+- {query: "explain quantum computing", expected_skill: null}
