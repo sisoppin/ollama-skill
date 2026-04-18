@@ -42,3 +42,24 @@ def test_embed_sends_to_embeddings_endpoint():
     assert v == [0.1, 0.2, 0.3]
     assert captured["url"].endswith("/api/embeddings")
     assert captured["body"] == {"model": "nomic-embed-text", "prompt": "hello"}
+
+def test_chat_passes_format_schema():
+    captured = {}
+    def fake_urlopen(req, timeout=None):
+        captured["body"] = json.loads(req.data.decode("utf-8"))
+        return _fake_resp({"message": {"content": "{}"}})
+
+    schema = {"type": "object", "properties": {"x": {"type": "string"}}}
+    with patch("skill_router.ollama_client.urlopen", side_effect=fake_urlopen):
+        chat(model="m", system="s", user="u", host="http://x", format=schema)
+    assert captured["body"]["format"] == schema
+
+def test_chat_omits_format_when_none():
+    captured = {}
+    def fake_urlopen(req, timeout=None):
+        captured["body"] = json.loads(req.data.decode("utf-8"))
+        return _fake_resp({"message": {"content": ""}})
+
+    with patch("skill_router.ollama_client.urlopen", side_effect=fake_urlopen):
+        chat(model="m", system="s", user="u", host="http://x")
+    assert "format" not in captured["body"]

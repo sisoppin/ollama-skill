@@ -4,8 +4,9 @@ import json
 from urllib.request import Request, urlopen
 from urllib.error import URLError
 
-def chat(model: str, system: str, user: str, host: str, timeout: int = 120) -> str:
-    payload = {
+def chat(model: str, system: str, user: str, host: str,
+         timeout: int = 120, format: dict | str | None = None) -> str:
+    payload: dict = {
         "model": model,
         "messages": [
             {"role": "system", "content": system},
@@ -13,6 +14,8 @@ def chat(model: str, system: str, user: str, host: str, timeout: int = 120) -> s
         ],
         "stream": False,
     }
+    if format is not None:
+        payload["format"] = format
     req = Request(
         f"{host.rstrip('/')}/api/chat",
         data=json.dumps(payload).encode("utf-8"),
