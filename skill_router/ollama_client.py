@@ -24,3 +24,15 @@ def chat(model: str, system: str, user: str, host: str, timeout: int = 120) -> s
     except URLError as e:
         return f"[Ollama connection failed: {e}. Is it running on {host}?]"
     return data.get("message", {}).get("content", "[empty response]")
+
+def embed(text: str, *, model: str = "nomic-embed-text",
+          host: str = "http://localhost:11434", timeout: int = 60) -> list[float]:
+    payload = {"model": model, "prompt": text}
+    req = Request(
+        f"{host.rstrip('/')}/api/embeddings",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urlopen(req, timeout=timeout) as r:
+        data = json.loads(r.read().decode("utf-8"))
+    return data["embedding"]
